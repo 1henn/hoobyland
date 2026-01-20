@@ -81,6 +81,42 @@
       transform: translateY(0);
     }
 
+    .subscription-section {
+      background: linear-gradient(120deg, #06142d 0%, #02060f 100%);
+      border: 1px solid rgba(13, 110, 253, 0.3);
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .subscription-section h3 {
+      color: #fff;
+      margin-top: 0;
+    }
+
+    .subscription-section .form-control {
+      background-color: #0b0f18;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .subscription-section .form-control::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .subscription-status {
+      margin-top: 15px;
+      font-weight: 600;
+    }
+
+    .subscription-status.success {
+      color: #7ef29a;
+    }
+
+    .subscription-status.warning {
+      color: #ffd479;
+    }
+
     footer {
       background-color: #000;
       color: #888;
@@ -118,6 +154,7 @@
         <li><a href="#order-form">FORM</a></li>
         <li><a href="#blog">BLOG</a></li>
         <li><a href="#testimonials">TESTIMONIALS</a></li>
+        <li><a href="#subscribe">SUBSCRIBE</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="#contact">CONTACT</a></li>
       </ul>
@@ -373,6 +410,26 @@
   </div>
 </div>
 
+<!-- SUBSCRIBE -->
+<div id="subscribe" class="container-fluid fade-section">
+  <div class="row">
+    <div class="col-md-10 col-md-offset-1 subscription-section text-center">
+      <h2>Stay in the Loop</h2>
+      <h3>Get launch alerts, restock reminders, and preorder notifications.</h3>
+      <p>We’ll only send the updates you opt in for, and you can unsubscribe anytime.</p>
+      <form id="subscription-form" class="form-inline" novalidate>
+        <div class="input-group" style="width:100%; max-width:520px;">
+          <input id="subscription-email" type="email" class="form-control" placeholder="you@example.com" required>
+          <div class="input-group-btn">
+            <button type="submit" class="btn btn-blue">Notify Me</button>
+          </div>
+        </div>
+      </form>
+      <p id="subscription-status" class="subscription-status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
 <!-- CONTACT -->
 <div id="contact" class="container-fluid text-center bg-grey fade-section">
   <h2>Contact Us</h2>
@@ -407,6 +464,72 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.querySelectorAll('.fade-section').forEach(el => observer.observe(el));
 });
+</script>
+
+<!-- SUBSCRIPTION NOTIFICATIONS -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('subscription-form');
+    const emailInput = document.getElementById('subscription-email');
+    const statusEl = document.getElementById('subscription-status');
+
+    if (!form) {
+      return;
+    }
+
+    const setStatus = (message, type) => {
+      statusEl.textContent = message;
+      statusEl.classList.remove('success', 'warning');
+      if (type) {
+        statusEl.classList.add(type);
+      }
+    };
+
+    const notifyUser = (email) => {
+      const options = {
+        body: `You are subscribed as ${email}. We will ping you for restocks and drops.`,
+        icon: 'images/frame.png'
+      };
+
+      if (!('Notification' in window)) {
+        setStatus('Thanks for signing up! Notifications are not supported in this browser, but email updates are on the way.', 'warning');
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        new Notification('Hoobyland alerts are on!', options);
+        setStatus('You are subscribed and notifications are enabled.', 'success');
+        return;
+      }
+
+      if (Notification.permission === 'denied') {
+        setStatus('You are subscribed! Turn on browser notifications to receive real-time alerts.', 'warning');
+        return;
+      }
+
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          new Notification('Hoobyland alerts are on!', options);
+          setStatus('You are subscribed and notifications are enabled.', 'success');
+          return;
+        }
+        setStatus('You are subscribed! Enable notifications in your browser settings if you want real-time alerts.', 'warning');
+      });
+    };
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const email = emailInput.value.trim();
+      if (!emailInput.checkValidity()) {
+        setStatus('Please enter a valid email address to subscribe.', 'warning');
+        emailInput.focus();
+        return;
+      }
+      setStatus(`Thanks ${email}! Setting up your notifications...`, 'success');
+      notifyUser(email);
+      form.reset();
+    });
+  });
 </script>
 
 <!-- SMOOTH SCROLL -->
